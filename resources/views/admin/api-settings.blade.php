@@ -402,15 +402,26 @@
                                                 </div>
                                                 <div>
                                                     <div class="flex items-center justify-between mb-2">
-                                                        <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Contoh cURL</div>
-                                                        <button @click.stop="copy(detailCurl(ep), 'cURL disalin!')"
+                                                        <div class="flex items-center gap-2">
+                                                            <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Contoh cURL</div>
+                                                            <div class="flex rounded border border-slate-200 overflow-hidden text-[10px]">
+                                                                <button @click.stop="curlOs = 'linux'"
+                                                                        class="px-2 py-0.5 font-medium transition-colors cursor-pointer"
+                                                                        :class="curlOs === 'linux' ? 'bg-slate-800 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'">Linux</button>
+                                                                <button @click.stop="curlOs = 'windows'"
+                                                                        class="px-2 py-0.5 font-medium transition-colors cursor-pointer border-l border-slate-200"
+                                                                        :class="curlOs === 'windows' ? 'bg-slate-800 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'">Windows</button>
+                                                            </div>
+                                                        </div>
+                                                        <button @click.stop="copy(curlOs === 'linux' ? detailCurl(ep) : detailCurlWin(ep), 'cURL disalin!')"
                                                                 class="inline-flex items-center gap-1 text-[10px] text-emerald-600 hover:text-emerald-700 font-medium cursor-pointer transition-colors">
                                                             <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                                                             Salin
                                                         </button>
                                                     </div>
                                                     <div class="rounded-lg bg-slate-900 overflow-hidden">
-                                                        <pre class="px-3 py-3 text-xs font-mono text-blue-300 overflow-x-auto leading-relaxed" x-text="detailCurl(ep)"></pre>
+                                                        <pre class="px-3 py-3 text-xs font-mono text-blue-300 overflow-x-auto leading-relaxed"
+                                                             x-text="curlOs === 'linux' ? detailCurl(ep) : detailCurlWin(ep)"></pre>
                                                     </div>
                                                 </div>
                                             </div>
@@ -443,6 +454,7 @@
                 tokenResult: null,
                 tokenExpiry: '',
                 openEndpoint: null,
+                curlOs: 'linux',
 
                 get curlExample() {
                     if (!this.tokenResult) { return ''; }
@@ -477,6 +489,32 @@
                     }
                     parts.push('"' + url + '"');
                     return parts.join(' \\\n  ');
+                },
+
+                detailCurlWin(ep) {
+                    const tokenVal = this.tokenResult?.access_token
+                        ? this.tokenResult.access_token.substring(0, 30) + '...'
+                        : '<your-token>';
+
+                    let path = ep.path;
+                    (ep.detail?.params || []).forEach(p => {
+                        path = path.replace('{' + p.name + '}', p.example || '1');
+                    });
+
+                    const url = this.baseUrl + '/api/v1' + path;
+                    const parts = ['curl -X ' + ep.method];
+                    if (ep.auth) parts.push('-H "Authorization: Bearer ' + tokenVal + '"');
+                    parts.push('-H "Content-Type: application/json"');
+                    if (ep.detail?.body?.length) {
+                        const bodyObj = {};
+                        ep.detail.body.forEach(f => {
+                            bodyObj[f.name] = f.example !== undefined ? f.example : (f.type === 'integer' ? 1 : '<' + f.name + '>');
+                        });
+                        const escaped = JSON.stringify(bodyObj).replace(/"/g, '\\"');
+                        parts.push('-d "' + escaped + '"');
+                    }
+                    parts.push('"' + url + '"');
+                    return parts.join(' ');
                 },
 
                 statusCodes: [
