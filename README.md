@@ -50,7 +50,7 @@ Aplikasi web manajemen stok berbasis Laravel 13 dengan autentikasi JWT (RS256), 
 ### 1. Clone & install dependensi
 
 ```bash
-git clone <repo-url> pbl_inventory
+git clone https://github.com/riadyagus1/pbl_inventory.git pbl_inventory
 cd pbl_inventory
 
 composer install
