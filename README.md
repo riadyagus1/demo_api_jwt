@@ -1,4 +1,4 @@
-# PBL Inventory — Sistem Manajemen Stok
+# Demo API JWT — Sistem Manajemen Stok
 
 Aplikasi web manajemen stok berbasis Laravel 13 dengan autentikasi JWT (RS256), REST API versioned (`/api/v1`), dan antarmuka monolith menggunakan Blade + Alpine.js.
 
@@ -50,8 +50,8 @@ Aplikasi web manajemen stok berbasis Laravel 13 dengan autentikasi JWT (RS256), 
 ### 1. Clone & install dependensi
 
 ```bash
-git clone https://github.com/riadyagus1/pbl_inventory.git pbl_inventory
-cd pbl_inventory
+git clone https://github.com/riadyagus1/demo_api_jwt.git demo_api_jwt
+cd demo_api_jwt
 
 composer install
 npm install
@@ -67,13 +67,13 @@ php artisan key:generate
 Edit `.env` sesuai kebutuhan:
 
 ```env
-APP_NAME="PBL Inventory"
+APP_NAME="Demo API JWT"
 APP_URL=http://localhost:8000
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=pbl_inventory
+DB_DATABASE=demo_api_jwt
 DB_USERNAME=root
 DB_PASSWORD=
 
@@ -276,4 +276,4 @@ php artisan migrate:fresh --seed         # Reset & seed ulang database
 
 ## Lisensi
 
-Proyek ini dibuat untuk keperluan Praktik Berbasis Lahan (PBL) dan bersifat non-komersial.
+Proyek ini bersifat open source untuk keperluan pembelajaran dan referensi implementasi.

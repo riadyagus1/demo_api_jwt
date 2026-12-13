@@ -7,7 +7,13 @@
       "Bash(npm run *)",
       "Bash(vendor/bin/pint --dirty --format agent)",
       "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('Laravel:', d['require'].get\\('laravel/framework',''\\)\\); print\\('PHP:', d['require'].get\\('php',''\\)\\); print\\('JWT:', d['require'].get\\('php-open-source-saver/jwt-auth',''\\)\\)\")",
-      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d.get\\('require',{}\\), indent=2\\)\\)\")"
+      "Bash(python -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d.get\\('require',{}\\), indent=2\\)\\)\")",
+      "Bash(head -5 .env.example)",
+      "Bash(head -5 .env)",
+      "Bash(sed -i 's|https://github.com/username/demo_api_jwt.git|https://github.com/riadyagus1/demo_api_jwt.git|g' README.md)",
+      "Bash(sed -i 's|git clone <URL-repositori> \\\\.|git clone https://github.com/riadyagus1/demo_api_jwt.git .|g' DEPLOY.md)",
+      "Bash(mysql -u root -e \"CREATE DATABASE IF NOT EXISTS demo_api_jwt CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\")",
+      "Bash(php -r ' *)"
     ]
   },
   "enableAllProjectMcpServers": true,

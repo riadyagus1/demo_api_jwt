@@ -105,7 +105,7 @@
                         </svg>
                     </div>
                     <div class="leading-tight">
-                        <div class="text-sm font-semibold text-white">PBL Inventory</div>
+                        <div class="text-sm font-semibold text-white">Demo API JWT</div>
                         <div class="text-[10px] text-slate-500 tracking-wide">Manajemen Stok</div>
                     </div>
                 </div>

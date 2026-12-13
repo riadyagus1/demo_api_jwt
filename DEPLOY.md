@@ -1,4 +1,4 @@
-# Panduan Deploy PBL Inventory ke VPS
+# Panduan Deploy Demo API JWT ke VPS
 
 Panduan ini menggunakan **Ubuntu 24.04 LTS** dengan stack:
 - PHP 8.4 + PHP-FPM
@@ -127,9 +127,9 @@ sudo mysql -u root -p
 ```
 
 ```sql
-CREATE DATABASE pbl_inventory CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'pbl_user'@'localhost' IDENTIFIED BY 'ganti_password_kuat';
-GRANT ALL PRIVILEGES ON pbl_inventory.* TO 'pbl_user'@'localhost';
+CREATE DATABASE demo_api_jwt CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'demo_user'@'localhost' IDENTIFIED BY 'ganti_password_kuat';
+GRANT ALL PRIVILEGES ON demo_api_jwt.* TO 'demo_user'@'localhost';
 FLUSH PRIVILEGES;
 EXIT;
 ```
@@ -178,11 +178,11 @@ sudo systemctl enable nginx
 
 ```bash
 # Direktori web — sesuaikan dengan domain Anda
-sudo mkdir -p /var/www/pbl-inventory
-sudo chown deploy:deploy /var/www/pbl-inventory
+sudo mkdir -p /var/www/demo-api-jwt
+sudo chown deploy:deploy /var/www/demo-api-jwt
 
-cd /var/www/pbl-inventory
-git clone <URL-repositori> .
+cd /var/www/demo-api-jwt
+git clone https://github.com/riadyagus1/demo_api_jwt.git .
 ```
 
 ### 7.2 Install dependensi PHP
@@ -201,7 +201,7 @@ nano .env
 Isi variabel berikut:
 
 ```env
-APP_NAME="PBL Inventory"
+APP_NAME="Demo API JWT"
 APP_ENV=production
 APP_KEY=                     # akan di-generate di langkah berikut
 APP_DEBUG=false
@@ -213,8 +213,8 @@ LOG_LEVEL=error
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=pbl_inventory
-DB_USERNAME=pbl_user
+DB_DATABASE=demo_api_jwt
+DB_USERNAME=demo_user
 DB_PASSWORD=ganti_password_kuat
 
 QUEUE_CONNECTION=database
@@ -263,19 +263,19 @@ npm run build
 
 ```bash
 # Kepemilikan
-sudo chown -R deploy:www-data /var/www/pbl-inventory
+sudo chown -R deploy:www-data /var/www/demo-api-jwt
 
 # Permission direktori dan file
-sudo find /var/www/pbl-inventory -type d -exec chmod 755 {} \;
-sudo find /var/www/pbl-inventory -type f -exec chmod 644 {} \;
+sudo find /var/www/demo-api-jwt -type d -exec chmod 755 {} \;
+sudo find /var/www/demo-api-jwt -type f -exec chmod 644 {} \;
 
 # Storage & cache harus writable oleh web server
-sudo chmod -R 775 /var/www/pbl-inventory/storage
-sudo chmod -R 775 /var/www/pbl-inventory/bootstrap/cache
+sudo chmod -R 775 /var/www/demo-api-jwt/storage
+sudo chmod -R 775 /var/www/demo-api-jwt/bootstrap/cache
 
 # Kunci JWT: private key hanya bisa dibaca owner
-sudo chmod 640 /var/www/pbl-inventory/storage/jwt/private.pem
-sudo chmod 644 /var/www/pbl-inventory/storage/jwt/public.pem
+sudo chmod 640 /var/www/demo-api-jwt/storage/jwt/private.pem
+sudo chmod 644 /var/www/demo-api-jwt/storage/jwt/public.pem
 ```
 
 ### 7.8 Optimize untuk production
@@ -292,7 +292,7 @@ php artisan event:cache
 ## 8. Konfigurasi Nginx
 
 ```bash
-sudo nano /etc/nginx/sites-available/pbl-inventory
+sudo nano /etc/nginx/sites-available/demo-api-jwt
 ```
 
 Isi dengan konfigurasi berikut (ganti `nama-domain.com`):
@@ -307,7 +307,7 @@ server {
     # Aktifkan redirect ini setelah SSL terpasang (langkah 9)
     # return 301 https://$host$request_uri;
 
-    root /var/www/pbl-inventory/public;
+    root /var/www/demo-api-jwt/public;
     index index.php;
 
     charset utf-8;
@@ -325,8 +325,8 @@ server {
     add_header Referrer-Policy "strict-origin-when-cross-origin";
 
     # Logging
-    access_log /var/log/nginx/pbl-inventory.access.log;
-    error_log  /var/log/nginx/pbl-inventory.error.log;
+    access_log /var/log/nginx/demo-api-jwt.access.log;
+    error_log  /var/log/nginx/demo-api-jwt.error.log;
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;
@@ -364,7 +364,7 @@ server {
 Aktifkan dan reload Nginx:
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/pbl-inventory /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/demo-api-jwt /etc/nginx/sites-enabled/
 sudo nginx -t          # harus menampilkan "syntax is ok"
 sudo systemctl reload nginx
 ```
@@ -390,7 +390,7 @@ sudo certbot renew --dry-run
 Setelah SSL aktif, uncomment baris redirect di konfigurasi Nginx:
 
 ```bash
-sudo nano /etc/nginx/sites-available/pbl-inventory
+sudo nano /etc/nginx/sites-available/demo-api-jwt
 # Hapus tanda # dari baris: return 301 https://$host$request_uri;
 sudo systemctl reload nginx
 ```
@@ -404,23 +404,23 @@ Aplikasi menggunakan `QUEUE_CONNECTION=database`. Worker diperlukan untuk mempro
 Buat service systemd:
 
 ```bash
-sudo nano /etc/systemd/system/pbl-inventory-worker.service
+sudo nano /etc/systemd/system/demo-api-jwt-worker.service
 ```
 
 ```ini
 [Unit]
-Description=PBL Inventory Queue Worker
+Description=Demo API JWT Queue Worker
 After=network.target
 
 [Service]
 User=deploy
 Group=www-data
-WorkingDirectory=/var/www/pbl-inventory
+WorkingDirectory=/var/www/demo-api-jwt
 ExecStart=/usr/bin/php8.4 artisan queue:work database --sleep=3 --tries=3 --max-time=3600
 Restart=on-failure
 RestartSec=5s
-StandardOutput=append:/var/log/pbl-inventory-worker.log
-StandardError=append:/var/log/pbl-inventory-worker.log
+StandardOutput=append:/var/log/demo-api-jwt-worker.log
+StandardError=append:/var/log/demo-api-jwt-worker.log
 
 [Install]
 WantedBy=multi-user.target
@@ -430,9 +430,9 @@ Aktifkan dan jalankan:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable pbl-inventory-worker
-sudo systemctl start pbl-inventory-worker
-sudo systemctl status pbl-inventory-worker
+sudo systemctl enable demo-api-jwt-worker
+sudo systemctl start demo-api-jwt-worker
+sudo systemctl status demo-api-jwt-worker
 ```
 
 ---
@@ -448,7 +448,7 @@ crontab -e -u deploy
 Tambahkan baris:
 
 ```cron
-* * * * * cd /var/www/pbl-inventory && php8.4 artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /var/www/demo-api-jwt && php8.4 artisan schedule:run >> /dev/null 2>&1
 ```
 
 ---
@@ -481,13 +481,13 @@ php artisan optimize         # config + route + view sekaligus
 
 ```bash
 # Log Laravel
-tail -f /var/www/pbl-inventory/storage/logs/laravel.log
+tail -f /var/www/demo-api-jwt/storage/logs/laravel.log
 
 # Log Nginx
-tail -f /var/log/nginx/pbl-inventory.error.log
+tail -f /var/log/nginx/demo-api-jwt.error.log
 
 # Log queue worker
-tail -f /var/log/pbl-inventory-worker.log
+tail -f /var/log/demo-api-jwt-worker.log
 ```
 
 ---
@@ -497,7 +497,7 @@ tail -f /var/log/pbl-inventory-worker.log
 Jalankan langkah berikut setiap kali ada perubahan kode:
 
 ```bash
-cd /var/www/pbl-inventory
+cd /var/www/demo-api-jwt
 
 # 1. Aktifkan maintenance mode
 php artisan down
@@ -519,7 +519,7 @@ php artisan migrate --force
 php artisan optimize
 
 # 7. Restart queue worker
-sudo systemctl restart pbl-inventory-worker
+sudo systemctl restart demo-api-jwt-worker
 
 # 8. Nonaktifkan maintenance mode
 php artisan up
@@ -533,11 +533,11 @@ php artisan up
 
 ```bash
 # Lihat log error terbaru
-tail -50 /var/www/pbl-inventory/storage/logs/laravel.log
+tail -50 /var/www/demo-api-jwt/storage/logs/laravel.log
 
 # Pastikan APP_DEBUG=false di .env production
 # Cek permission storage
-ls -la /var/www/pbl-inventory/storage
+ls -la /var/www/demo-api-jwt/storage
 ```
 
 ### Error 502 Bad Gateway
@@ -548,22 +548,22 @@ sudo systemctl status php8.4-fpm
 sudo systemctl restart php8.4-fpm
 
 # Cek log Nginx
-tail -20 /var/log/nginx/pbl-inventory.error.log
+tail -20 /var/log/nginx/demo-api-jwt.error.log
 ```
 
 ### JWT: "Could not load private key"
 
 ```bash
 # Pastikan file kunci ada
-ls -la /var/www/pbl-inventory/storage/jwt/
+ls -la /var/www/demo-api-jwt/storage/jwt/
 
 # Jika belum ada, generate ulang
 php artisan jwt:generate-keys
 
 # Perbaiki permission
-chmod 640 /var/www/pbl-inventory/storage/jwt/private.pem
-chmod 644 /var/www/pbl-inventory/storage/jwt/public.pem
-chown deploy:www-data /var/www/pbl-inventory/storage/jwt/*.pem
+chmod 640 /var/www/demo-api-jwt/storage/jwt/private.pem
+chmod 644 /var/www/demo-api-jwt/storage/jwt/public.pem
+chown deploy:www-data /var/www/demo-api-jwt/storage/jwt/*.pem
 ```
 
 ### Database: "Connection refused"
@@ -573,15 +573,15 @@ chown deploy:www-data /var/www/pbl-inventory/storage/jwt/*.pem
 sudo systemctl status mysql
 
 # Verifikasi kredensial dari .env
-mysql -u pbl_user -p pbl_inventory
+mysql -u demo_user -p demo_api_jwt
 ```
 
 ### Permission denied pada storage
 
 ```bash
-sudo chown -R deploy:www-data /var/www/pbl-inventory/storage
-sudo chmod -R 775 /var/www/pbl-inventory/storage
-sudo chmod -R 775 /var/www/pbl-inventory/bootstrap/cache
+sudo chown -R deploy:www-data /var/www/demo-api-jwt/storage
+sudo chmod -R 775 /var/www/demo-api-jwt/storage
+sudo chmod -R 775 /var/www/demo-api-jwt/bootstrap/cache
 ```
 
 ### Cache lama setelah update

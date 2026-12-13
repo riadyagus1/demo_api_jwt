@@ -32,7 +32,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="text-base font-semibold text-slate-900">PBL Inventory</div>
+                        <div class="text-base font-semibold text-slate-900">Demo API JWT</div>
                         <div class="text-xs text-slate-500">Sistem Manajemen Stok</div>
                     </div>
                 </div>
@@ -130,7 +130,7 @@
                 loading: false,
                 showPassword: false,
                 init() {
-                    const raw = sessionStorage.getItem('pbl_inventory_auth');
+                    const raw = sessionStorage.getItem('demo_api_jwt_auth');
                     if (raw) {
                         try {
                             if (JSON.parse(raw)?.access_token) {

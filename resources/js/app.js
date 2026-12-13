@@ -1,7 +1,7 @@
 import axios from 'axios';
 import Alpine from 'alpinejs';
 
-const STORAGE_KEY = 'pbl_inventory_auth';
+const STORAGE_KEY = 'demo_api_jwt_auth';
 const API_BASE = '/api/v1';
 
 function loadAuth() {
