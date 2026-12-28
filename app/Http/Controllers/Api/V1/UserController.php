@@ -101,6 +101,7 @@ class UserController extends Controller
     public function resetPassword(ResetPasswordRequest $request, User $user): JsonResponse
     {
         $user->update(['password' => Hash::make($request->string('password')->toString())]);
+        $user->revokeTokens();
 
         return $this->successResponse(null, 'Password pengguna berhasil direset.');
     }

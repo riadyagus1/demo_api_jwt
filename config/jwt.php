@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\JwtBlacklistStorage;
 use PHPOpenSourceSaver\JWTAuth\Providers\Auth\Illuminate;
 use PHPOpenSourceSaver\JWTAuth\Providers\JWT\Lcobucci;
 
@@ -171,8 +172,10 @@ return [
     */
 
     'persistent_claims' => [
-        // 'foo',
-        // 'bar',
+        'role',
+        'name',
+        'email',
+        'tv',
     ],
 
     /*
@@ -319,6 +322,6 @@ return [
         |
         */
 
-        'storage' => PHPOpenSourceSaver\JWTAuth\Providers\Storage\Illuminate::class,
+        'storage' => JwtBlacklistStorage::class,
     ],
 ];

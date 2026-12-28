@@ -32,6 +32,7 @@ class User extends Authenticatable implements JWTSubject
             'password' => 'hashed',
             'role' => UserRole::class,
             'is_active' => 'boolean',
+            'token_version' => 'integer',
         ];
     }
 
@@ -74,6 +75,14 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Batalkan semua token yang sudah terbit untuk pengguna ini.
+     */
+    public function revokeTokens(): void
+    {
+        $this->increment('token_version');
+    }
+
+    /**
      * Identifier yang akan di-encode ke dalam klaim JWT `sub`.
      */
     public function getJWTIdentifier(): mixed
@@ -92,6 +101,7 @@ class User extends Authenticatable implements JWTSubject
             'role' => $this->role instanceof UserRole ? $this->role->value : $this->role,
             'name' => $this->name,
             'email' => $this->email,
+            'tv' => (int) $this->token_version,
         ];
     }
 }

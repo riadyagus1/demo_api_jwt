@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Enums\UserRole;
 use Closure;
 use Illuminate\Http\Request;
+use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserHasRole
@@ -28,6 +29,14 @@ class EnsureUserHasRole
                 'success' => false,
                 'message' => 'Akun dinonaktifkan. Hubungi administrator.',
             ], 403);
+        }
+
+        // Token yang terbit sebelum reset password membawa versi lama.
+        if (JWTAuth::parseToken()->getPayload()->get('tv') !== (int) $user->token_version) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi tidak berlaku lagi. Silakan login kembali.',
+            ], 401);
         }
 
         $userRole = $user->role instanceof UserRole ? $user->role->value : (string) $user->role;

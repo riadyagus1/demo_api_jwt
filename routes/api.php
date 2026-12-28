@@ -16,20 +16,22 @@ Route::prefix('auth')->group(function () {
         ->middleware('throttle:5,1')
         ->name('api.v1.auth.login');
 
+    // Di luar jwt.auth agar token kedaluwarsa masih dapat diperbarui dalam refresh_ttl.
+    Route::post('refresh', [AuthController::class, 'refresh'])->name('api.v1.auth.refresh');
+
     Route::middleware('jwt.auth')->group(function () {
-        Route::get('me', [AuthController::class, 'me'])->name('api.v1.auth.me');
-        Route::post('refresh', [AuthController::class, 'refresh'])->name('api.v1.auth.refresh');
+        Route::get('me', [AuthController::class, 'me'])->middleware('role')->name('api.v1.auth.me');
         Route::post('logout', [AuthController::class, 'logout'])->name('api.v1.auth.logout');
     });
 });
 
 // Dashboard — all authenticated
-Route::middleware('jwt.auth')->group(function () {
+Route::middleware(['jwt.auth', 'role'])->group(function () {
     Route::get('dashboard/summary', [DashboardController::class, 'summary'])->name('api.v1.dashboard.summary');
 });
 
 // Master Data — Read: semua user terautentikasi, Write: admin saja
-Route::middleware('jwt.auth')->group(function () {
+Route::middleware(['jwt.auth', 'role'])->group(function () {
     Route::get('categories', [CategoryController::class, 'index'])->name('api.v1.categories.index');
     Route::get('categories/{category}', [CategoryController::class, 'show'])->name('api.v1.categories.show');
 
